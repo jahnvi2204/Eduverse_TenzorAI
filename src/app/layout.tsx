@@ -16,7 +16,7 @@ const geistMono = localFont({
 export const metadata: Metadata = {
   title: "EduVerse — AI study-abroad & loan copilot",
   description:
-    "From Master's intent to sanctioned education loan — Eva, Atlas, Quill, Vault, and Parent Mode in one Next.js 14 hackathon MVP.",
+    "AI-first engagement from Master's intent to sanctioned education loan — seven agents (Eva, Atlas, Chronos, Quill, Vault, Passport, Beacon), Vault pre-qual, and Parent Mode. Poonawalla Fincorp hackathon MVP.",
 };
 
 export default function RootLayout({
@@ -25,9 +25,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className="dark">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} min-h-screen font-sans antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} min-h-screen bg-background font-sans antialiased text-foreground`}
       >
         {children}
       </body>

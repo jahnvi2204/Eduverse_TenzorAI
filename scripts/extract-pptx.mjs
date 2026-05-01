@@ -19,6 +19,7 @@ function findDefaultDeck() {
   const candidates = [
     join(repoRoot, "EduVerse-Hackathon-Deck.pptx"),
     join(repoRoot, "docs", "EduVerse-Hackathon-Deck.pptx"),
+    join(dirname(repoRoot), "hackathon-doc", "EduVerse-Hackathon-Deck.pptx"),
     "d:\\project\\Eduverse\\EduVerse-Hackathon-Deck.pptx",
     "D:\\project\\Eduverse\\EduVerse-Hackathon-Deck.pptx",
   ];
