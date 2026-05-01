@@ -1,0 +1,46 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model University {
+  id            String   @id @default(cuid())
+  name          String
+  country       String
+  city          String
+  program       String
+  annualFeeInr  Int
+  admitScore    Float
+  roiIndex      Float
+  createdAt     DateTime @default(now())
+
+  @@index([country])
+  @@index([admitScore])
+}
+
+model StudentProfile {
+  id               String   @id @default(cuid())
+  firstName        String
+  email            String?
+  goal             String
+  targetCountries  String
+  cgpa             Float
+  intake           String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model LoanApplication {
+  id              String   @id @default(cuid())
+  profileId       String?
+  principalInr    Int
+  ratePct         Float
+  tenureMonths    Int
+  emiInr          Int
+  status          String   @default("indicative")
+  createdAt       DateTime @default(now())
+}
