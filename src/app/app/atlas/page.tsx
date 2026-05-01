@@ -24,7 +24,7 @@ export default function AtlasPage() {
       setLoading(true);
       const q = new URLSearchParams({ limit: "25" });
       if (country) q.set("country", country);
-      const res = await fetch(`/api/universities?${q}`);
+      const res = await fetch(`/api/universities?${q}`, { credentials: "include" });
       const data = await res.json();
       if (!cancelled) {
         setRows(data.universities ?? []);

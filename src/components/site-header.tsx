@@ -33,7 +33,7 @@ export function SiteHeader({ variant = "default" }: SiteHeaderProps) {
         </Link>
 
         {hero ? (
-          <nav className="hidden flex-1 items-center justify-center gap-10 text-sm text-white/65 md:flex">
+          <nav className="hidden flex-1 items-center justify-center gap-8 text-sm text-white/65 md:flex">
             <Link href="/app" className="transition-colors hover:text-white">
               Modules
             </Link>
@@ -42,6 +42,9 @@ export function SiteHeader({ variant = "default" }: SiteHeaderProps) {
             </Link>
             <Link href="/#pillars" className="transition-colors hover:text-white">
               Pillars
+            </Link>
+            <Link href="/login" className="transition-colors hover:text-white">
+              Sign in
             </Link>
           </nav>
         ) : (
@@ -52,15 +55,25 @@ export function SiteHeader({ variant = "default" }: SiteHeaderProps) {
           </nav>
         )}
 
-        <Link
-          href={hero ? "/onboarding" : "/app"}
-          className={cn(
-            "shrink-0 rounded-lg px-4 py-2 text-sm font-semibold shadow-sm transition hover:opacity-95",
-            hero ? "bg-white text-slate-900" : "bg-accent text-white",
-          )}
-        >
-          {hero ? "Start onboarding" : "Open app"}
-        </Link>
+        <div className="flex shrink-0 items-center gap-2">
+          {hero ? (
+            <Link
+              href="/login"
+              className="rounded-lg px-3 py-2 text-sm font-medium text-white/80 transition hover:bg-white/10 hover:text-white md:hidden"
+            >
+              Sign in
+            </Link>
+          ) : null}
+          <Link
+            href={hero ? "/onboarding" : "/app"}
+            className={cn(
+              "shrink-0 rounded-lg px-4 py-2 text-sm font-semibold shadow-sm transition hover:opacity-95",
+              hero ? "bg-white text-slate-900" : "bg-accent text-white",
+            )}
+          >
+            {hero ? "Start onboarding" : "Open app"}
+          </Link>
+        </div>
       </div>
     </header>
   );

@@ -44,3 +44,40 @@ model LoanApplication {
   status          String   @default("indicative")
   createdAt       DateTime @default(now())
 }
+
+/// Text chunks + Gemini embedding (JSON array) for lightweight RAG (universities + loan corpus).
+model CorpusChunk {
+  id         String @id @default(cuid())
+  sourceType String
+  sourceRef  String?
+  content    String
+  embedding  String
+  createdAt  DateTime @default(now())
+
+  @@index([sourceType])
+}
+
+/// Per-session episodic memory (Mem0-style local substitute).
+model AgentMemoryTurn {
+  id         String   @id @default(cuid())
+  sessionKey String
+  agentLabel String   @default("eva")
+  role       String
+  content    String
+  createdAt  DateTime @default(now())
+
+  @@index([sessionKey])
+}
+
+/// Beacon growth nudges + optional Inngest schedule hook.
+model BeaconNudge {
+  id           String    @id @default(cuid())
+  sessionKey   String
+  channel      String    @default("in_app")
+  message      String
+  scheduledFor DateTime?
+  status       String    @default("queued")
+  createdAt    DateTime  @default(now())
+
+  @@index([sessionKey])
+}

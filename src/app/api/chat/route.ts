@@ -1,4 +1,6 @@
+import type { BaseMessage } from "@langchain/core/messages";
 import { openai } from "@ai-sdk/openai";
+import { getServerSession } from "next-auth/next";
 import {
   convertToModelMessages,
   createUIMessageStream,
@@ -12,6 +14,16 @@ import {
   demoReply,
   systemForIntent,
 } from "@/lib/agents/supervisor";
+import {
+  buildEduverseAgent,
+  lastAssistantTextFromState,
+  uiMessagesToLC,
+} from "@/lib/agents/eduverse-agent";
+import { screenUserInputSafety } from "@/lib/agents/safety-gemini";
+import { authOptions } from "@/lib/auth";
+
+export const runtime = "nodejs";
+export const maxDuration = 120;
 
 function lastUserText(messages: UIMessage[]): string {
   const last = [...messages].reverse().find((m) => m.role === "user");
@@ -23,6 +35,14 @@ function lastUserText(messages: UIMessage[]): string {
 }
 
 export async function POST(req: Request) {
+  const session = await getServerSession(authOptions);
+  if (!session) {
+    return new Response(JSON.stringify({ error: "Unauthorized" }), {
+      status: 401,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
+
   const body = await req.json();
   const messages = body.messages as UIMessage[];
   if (!Array.isArray(messages)) {
@@ -30,6 +50,58 @@ export async function POST(req: Request) {
   }
 
   const lastText = lastUserText(messages);
+
+  const safety = await screenUserInputSafety(lastText);
+  if (!safety.ok) {
+    const denial = `EduVerse can’t proceed with this request (${safety.reason ?? "policy"}). Please keep questions within study‑abroad, admissions, visas, or education financing topics.`;
+
+    const stream = createUIMessageStream({
+      originalMessages: messages,
+      execute: ({ writer }) => {
+        const textId = generateId();
+        writer.write({ type: "start" });
+        writer.write({ type: "text-start", id: textId });
+        writer.write({ type: "text-delta", id: textId, delta: denial });
+        writer.write({ type: "text-end", id: textId });
+        writer.write({ type: "finish", finishReason: "stop" });
+      },
+    });
+    return createUIMessageStreamResponse({ stream });
+  }
+
+  const sessionKey = session.user?.email ?? session.user?.name ?? "anon-session";
+
+  if (process.env.GEMINI_API_KEY?.trim()) {
+    try {
+      const lc = uiMessagesToLC(messages);
+      const agent = buildEduverseAgent(sessionKey);
+      const graphState = (await agent.invoke({ messages: lc })) as { messages: BaseMessage[] };
+      const reply = lastAssistantTextFromState(graphState.messages);
+
+      const stream = createUIMessageStream({
+        originalMessages: messages,
+        execute: ({ writer }) => {
+          const textId = generateId();
+          writer.write({ type: "start" });
+          writer.write({ type: "text-start", id: textId });
+          const chunkSize = 36;
+          for (let i = 0; i < reply.length; i += chunkSize) {
+            writer.write({
+              type: "text-delta",
+              id: textId,
+              delta: reply.slice(i, i + chunkSize),
+            });
+          }
+          writer.write({ type: "text-end", id: textId });
+          writer.write({ type: "finish", finishReason: "stop" });
+        },
+      });
+      return createUIMessageStreamResponse({ stream });
+    } catch {
+      /* fall through to OpenAI/demo */
+    }
+  }
+
   const intent = classifyIntent(lastText);
   const system = systemForIntent(intent);
 

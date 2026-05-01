@@ -11,20 +11,27 @@
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts",
     "extract:deck": "node scripts/extract-pptx.mjs",
-    "extract:deck:text": "node scripts/extract-pptx.mjs --text"
+    "extract:deck:text": "node scripts/extract-pptx.mjs --text",
+    "rag:embed": "tsx scripts/embed-corpus.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
+    "@ai-sdk/google": "^3.0.66",
     "@ai-sdk/openai": "^3.0.55",
     "@ai-sdk/react": "^3.0.174",
+    "@langchain/core": "^1.1.42",
+    "@langchain/google-genai": "^2.1.29",
+    "@langchain/langgraph": "^1.2.9",
     "@prisma/client": "^5.22.0",
     "ai": "^6.0.172",
     "clsx": "^2.1.1",
     "dotenv": "^17.4.2",
+    "inngest": "^4.2.6",
     "lucide-react": "^1.14.0",
     "next": "14.2.35",
+    "next-auth": "^4.24.11",
     "react": "^18",
     "react-dom": "^18",
     "tailwind-merge": "^3.5.0",

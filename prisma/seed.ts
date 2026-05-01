@@ -43,6 +43,9 @@ function pick<T>(arr: T[], i: number): T {
 }
 
 async function main() {
+  await prisma.corpusChunk.deleteMany();
+  await prisma.beaconNudge.deleteMany();
+  await prisma.agentMemoryTurn.deleteMany();
   await prisma.loanApplication.deleteMany();
   await prisma.studentProfile.deleteMany();
   await prisma.university.deleteMany();

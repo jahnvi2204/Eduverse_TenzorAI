@@ -2,13 +2,18 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { signOut, useSession } from "next-auth/react";
 import { cn } from "@/lib/utils";
 import {
+  BellRing,
   BookOpen,
   Calculator,
+  CalendarClock,
   Home,
+  LineChart,
   MessageCircle,
   PenLine,
+  Plane,
   Shield,
   Users,
 } from "lucide-react";
@@ -20,11 +25,15 @@ const links = [
   { href: "/app/roi", label: "ROI", icon: Calculator },
   { href: "/app/sop", label: "SOP", icon: PenLine },
   { href: "/app/vault", label: "Vault", icon: Shield },
+  { href: "/app/passport", label: "Passport", icon: Plane },
+  { href: "/app/chronos", label: "Chronos", icon: CalendarClock },
+  { href: "/app/beacon", label: "Beacon", icon: BellRing },
+  { href: "/app/predict-demo", label: "Predict", icon: LineChart },
   { href: "/app/parent", label: "Parent", icon: Users },
 ];
-
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const { data: session } = useSession();
 
   return (
     <div className="min-h-screen bg-background">
@@ -53,12 +62,27 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             );
           })}
         </nav>
-        <p className="mt-8 px-4 text-xs leading-relaxed text-muted">
-          Hackathon MVP · LangGraph-style routing on the server · Add{" "}
-          <code className="rounded bg-slate-100 px-1 dark:bg-slate-800">OPENAI_API_KEY</code> for
-          live Eva.
-        </p>
-      </aside>
+        <div className="mt-8 px-4">
+          <p className="text-xs leading-relaxed text-muted">
+            Signed in as{" "}
+            <span className="font-medium text-foreground">
+              {session?.user?.email ?? session?.user?.name ?? "—"}
+            </span>
+          </p>
+          <button
+            type="button"
+            onClick={() => signOut({ callbackUrl: "/" })}
+            className="mt-3 w-full rounded-lg border border-slate-200 bg-transparent px-3 py-2 text-left text-sm font-medium text-muted transition hover:border-accent/40 hover:text-foreground dark:border-slate-700"
+          >
+            Sign out
+          </button>
+        </div>
+        <p className="mt-6 px-4 text-xs leading-relaxed text-muted">
+          MVP · Configure{" "}
+          <code className="rounded bg-slate-100 px-1 dark:bg-slate-800">GEMINI_API_KEY</code> for LangGraph +
+          Gemini tools · optional{" "}
+          <code className="rounded bg-slate-100 px-1 dark:bg-slate-800">OPENAI_API_KEY</code> fallback.
+        </p>      </aside>
 
       <div className="md:pl-56">
         <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-200 bg-card/90 px-4 py-3 backdrop-blur dark:border-slate-800 md:hidden">
