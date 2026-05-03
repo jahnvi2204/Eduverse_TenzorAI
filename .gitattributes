@@ -1,0 +1,3 @@
+# Treat documentation as text (UTF-8); normalize line endings for Markdown on Windows.
+*.md text eol=lf
+README.md text eol=lf
